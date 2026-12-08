@@ -53,10 +53,15 @@
   let phoneMode = isPhone();
   const bgFor = (el) => (phoneMode && el.dataset.bgPhone) || el.dataset.bg;
 
+  // effect names contain hyphens ("slide-up") and ids may contain them too, so anchor on the tail:
+  // "<id>-<effect>-<duration>-<delay>-<easing>-<flag>". A few nodes use the camelCase "fadeIn".
+  const EFFECT = /-(fadeIn|(?:fade|slide|zoom)-(?:in|out|up|down|left|right))-[\d.]+-[\d.]+-[a-z-]+-(?:true|false)$/;
+
   function prepare(node) {
     const key = node.querySelector("[data-transition-key]");
     if (!key) return;
-    node.dataset.anim = key.dataset.transitionKey.split("-").slice(1, -4).join("-");
+    const m = EFFECT.exec(key.dataset.transitionKey);
+    node.dataset.anim = m ? m[1].replace("fadeIn", "fade-in") : "";
     if (!reducedMotion) node.classList.add("pending");
   }
 
